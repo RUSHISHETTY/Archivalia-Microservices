@@ -1,6 +1,7 @@
 package com.bookhive.authservice.security;
 
 import com.bookhive.authservice.config.SecurityConfig;
+import jakarta.servlet.DispatcherType;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -65,6 +66,15 @@ class SecurityConfigurationTest {
     @Test
     void protectedPathWithoutTokenIsRejected() throws Exception {
         mockMvc.perform(get("/test/protected")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void errorDispatchIsAllowedWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/test/protected").with(request -> {
+                    request.setDispatcherType(DispatcherType.ERROR);
+                    return request;
+                }))
+                .andExpect(status().isOk());
     }
 
     @Test
