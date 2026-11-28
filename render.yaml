@@ -1,0 +1,163 @@
+databases:
+  - name: bookhive-postgres
+
+# APP_JWT_SECRET must be at least 32 bytes. Use an alphanumeric EUREKA_PASSWORD
+# because Eureka clients include it in the registry URL.
+envVarGroups:
+  - name: bookhive-jwt-secrets
+    envVars:
+      - key: APP_JWT_SECRET
+        sync: false
+  - name: bookhive-eureka-credentials
+    envVars:
+      - key: EUREKA_USERNAME
+        value: bookhive-registry
+      - key: EUREKA_PASSWORD
+        sync: false
+
+services:
+  - type: web
+    name: archivalia-api-gateway
+    runtime: docker
+    plan: free
+    rootDir: api-gateway
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: bookhive-eureka-credentials
+      - key: EUREKA_SERVER_HOST
+        value: archivalia-eureka-server.onrender.com
+      - key: EUREKA_SERVER_PROTOCOL
+        value: https
+      - key: EUREKA_SERVER_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+
+  - type: web
+    name: archivalia-auth-service
+    runtime: docker
+    plan: free
+    rootDir: auth-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: bookhive-jwt-secrets
+      - fromGroup: bookhive-eureka-credentials
+      - key: EUREKA_SERVER_HOST
+        value: archivalia-eureka-server.onrender.com
+      - key: EUREKA_SERVER_PROTOCOL
+        value: https
+      - key: EUREKA_SERVER_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bookhive-postgres
+          property: connectionString
+
+  - type: web
+    name: archivalia-book-service
+    runtime: docker
+    plan: free
+    rootDir: book-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: bookhive-jwt-secrets
+      - fromGroup: bookhive-eureka-credentials
+      - key: EUREKA_SERVER_HOST
+        value: archivalia-eureka-server.onrender.com
+      - key: EUREKA_SERVER_PROTOCOL
+        value: https
+      - key: EUREKA_SERVER_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bookhive-postgres
+          property: connectionString
+
+  - type: web
+    name: archivalia-borrow-service
+    runtime: docker
+    plan: free
+    rootDir: borrow-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: bookhive-jwt-secrets
+      - fromGroup: bookhive-eureka-credentials
+      - key: EUREKA_SERVER_HOST
+        value: archivalia-eureka-server.onrender.com
+      - key: EUREKA_SERVER_PROTOCOL
+        value: https
+      - key: EUREKA_SERVER_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bookhive-postgres
+          property: connectionString
+
+  - type: web
+    name: archivalia-eureka-server
+    runtime: docker
+    plan: free
+    rootDir: eureka-server
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: bookhive-eureka-credentials
+
+  - type: web
+    name: archivalia-fine-service
+    runtime: docker
+    plan: free
+    rootDir: fine-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: bookhive-jwt-secrets
+      - fromGroup: bookhive-eureka-credentials
+      - key: EUREKA_SERVER_HOST
+        value: archivalia-eureka-server.onrender.com
+      - key: EUREKA_SERVER_PROTOCOL
+        value: https
+      - key: EUREKA_SERVER_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bookhive-postgres
+          property: connectionString

@@ -34,6 +34,11 @@ class SecurityConfigurationTest {
     }
 
     @Test
+    void actuatorHealthIsPublic() throws Exception {
+        mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+    }
+
+    @Test
     void protectedPathWithoutTokenIsRejected() throws Exception {
         mockMvc.perform(get("/test/protected")).andExpect(status().isForbidden());
     }
@@ -56,6 +61,9 @@ class SecurityConfigurationTest {
         static class Controller {
             @org.springframework.web.bind.annotation.GetMapping("/test/protected")
             String protectedEndpoint() { return "protected"; }
+
+            @org.springframework.web.bind.annotation.GetMapping("/actuator/health")
+            String actuatorHealth() { return "UP"; }
         }
     }
 }

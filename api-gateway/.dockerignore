@@ -1,0 +1,7 @@
+target/
+.git/
+.idea/
+.vscode/
+auth-service/
+book-service/
+borrow-service/
