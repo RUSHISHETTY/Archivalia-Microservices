@@ -22,7 +22,7 @@ class AuthControllerTest {
     private final MockMvc mockMvc =
         MockMvcBuilders.standaloneSetup(
             new AuthController(authService, jwtService)
-        ).build();
+        ).setControllerAdvice(new AuthExceptionHandler()).build();
 
     @Test
     void healthEndpointReturnsOk() throws Exception {
@@ -30,6 +30,18 @@ class AuthControllerTest {
         mockMvc.perform(get("/api/auth/health"))
             .andExpect(status().isOk())
             .andExpect(content().string("Auth Service is running"));
+    }
+
+    @Test
+    void registrationValidationFailureReturnsBadRequest() throws Exception {
+        when(authService.register(any()))
+            .thenThrow(new IllegalArgumentException("Email must be an official KL University email"));
+
+        mockMvc.perform(post("/api/auth/register")
+                .contentType("application/json")
+                .content("{\"username\":\"reader\",\"email\":\"reader@example.com\",\"password\":\"Good@123\"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("Email must be an official KL University email"));
     }
 
     @Test

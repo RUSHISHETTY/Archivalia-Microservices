@@ -20,6 +20,15 @@ public class AuthExceptionHandler {
                 ));
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<?> handleBadRequest(IllegalArgumentException e) {
+        return ResponseEntity.badRequest()
+                .body(Map.of(
+                    "status", HttpStatus.BAD_REQUEST.value(),
+                    "message", e.getMessage()
+                ));
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<?> handleError(
             ResponseStatusException e) {

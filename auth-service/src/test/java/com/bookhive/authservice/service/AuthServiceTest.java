@@ -59,7 +59,7 @@ class AuthServiceTest {
     void registerRejectsNonUniversityEmail() {
         RegisterRequest request = new RegisterRequest("reader", "reader@example.com", "Good@123", "USER");
 
-        RuntimeException error = assertThrows(RuntimeException.class, () -> service.register(request));
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> service.register(request));
 
         assertTrue(error.getMessage().contains("official KL University"));
         verifyNoInteractions(userRepository);
