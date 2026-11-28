@@ -34,6 +34,17 @@ class SecurityConfigurationTest {
     }
 
     @Test
+    void currentUserEndpointRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/api/auth/me")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void authenticatedUserCanAccessCurrentUserEndpoint() throws Exception {
+        mockMvc.perform(get("/api/auth/me").with(user("reader").roles("USER")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void actuatorHealthIsPublic() throws Exception {
         mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }

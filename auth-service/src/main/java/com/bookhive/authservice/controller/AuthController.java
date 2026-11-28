@@ -5,12 +5,15 @@ import com.bookhive.authservice.dto.AuthResponse;
 import com.bookhive.authservice.dto.LoginRequest;
 import com.bookhive.authservice.dto.RegisterRequest;
 import com.bookhive.authservice.dto.ResetPasswordRequest;
+import com.bookhive.authservice.dto.UserProfileResponse;
 import com.bookhive.authservice.service.AuthService;
 import com.bookhive.authservice.security.JwtService;
 
 import io.jsonwebtoken.JwtException;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +41,12 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(
             @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileResponse> currentUser(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(authService.getCurrentUserProfile(userDetails.getUsername()));
     }
 
     @PostMapping("/reset-password")

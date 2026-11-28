@@ -4,6 +4,7 @@ import com.bookhive.authservice.dto.AuthResponse;
 import com.bookhive.authservice.dto.LoginRequest;
 import com.bookhive.authservice.dto.RegisterRequest;
 import com.bookhive.authservice.dto.ResetPasswordRequest;
+import com.bookhive.authservice.dto.UserProfileResponse;
 import com.bookhive.authservice.model.User;
 import com.bookhive.authservice.repository.UserRepository;
 import com.bookhive.authservice.security.JwtService;
@@ -160,5 +161,17 @@ public class AuthService implements UserDetailsService {
 
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    public UserProfileResponse getCurrentUserProfile(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        return new UserProfileResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getRole().name()
+        );
     }
 }

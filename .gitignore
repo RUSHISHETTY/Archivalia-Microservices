@@ -6,6 +6,10 @@
 target/
 */target/
 
+# Frontend
+node_modules/
+frontend/dist/
+
 # Environment secrets
 .env
 .env.*

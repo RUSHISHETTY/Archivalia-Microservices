@@ -79,6 +79,22 @@ class AuthServiceTest {
     }
 
     @Test
+    void currentUserProfileReturnsSafeAccountFields() {
+        User user = User.builder().id(42L).username("reader").email("reader@kluniversity.in")
+                .phone("1234567890").password("encoded").role(User.Role.USER).build();
+        when(userRepository.findByUsername("reader")).thenReturn(Optional.of(user));
+
+        var profile = service.getCurrentUserProfile("reader");
+
+        assertEquals(42L, profile.getId());
+        assertEquals("reader", profile.getUsername());
+        assertEquals("reader@kluniversity.in", profile.getEmail());
+        assertEquals("1234567890", profile.getPhone());
+        assertEquals("USER", profile.getRole());
+        verify(userRepository).findByUsername("reader");
+    }
+
+    @Test
     void resetPasswordRejectsUnknownAccount() {
         when(userRepository.findByUsernameOrEmail("missing", "missing")).thenReturn(Optional.empty());
 
