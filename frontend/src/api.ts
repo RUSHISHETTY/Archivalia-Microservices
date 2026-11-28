@@ -74,10 +74,10 @@ const tokenKey = 'archivalia.access-token'
 export const getToken = () => localStorage.getItem(tokenKey)
 export const clearToken = () => localStorage.removeItem(tokenKey)
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, includeToken = true): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
-  const token = getToken()
+  const token = includeToken ? getToken() : null
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   const response = await fetch(`${apiBaseUrl}${path}`, { ...init, headers })
@@ -108,7 +108,7 @@ async function authenticate(path: string, payload: Record<string, string>): Prom
   const result = await request<TokenResponse>(path, {
     method: 'POST',
     body: JSON.stringify(payload),
-  })
+  }, false)
   if (!result.token) throw new Error('The authentication service did not return a token.')
   localStorage.setItem(tokenKey, result.token)
   try {

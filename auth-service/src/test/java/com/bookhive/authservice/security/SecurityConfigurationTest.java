@@ -15,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
@@ -31,6 +32,18 @@ class SecurityConfigurationTest {
     @Test
     void authHealthIsPublic() throws Exception {
         mockMvc.perform(get("/api/auth/health")).andExpect(status().isOk());
+    }
+
+    @Test
+    void registrationAndLoginArePublicWithoutCsrfTokens() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType("application/json")
+                        .content("{\"username\":\"reader\",\"email\":\"reader@kluniversity.in\",\"password\":\"Reader123!\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType("application/json")
+                        .content("{\"username\":\"reader\",\"password\":\"Reader123!\"}"))
+                .andExpect(status().isOk());
     }
 
     @Test
